@@ -1,9 +1,15 @@
 # Stage-by-stage device porting
 
-Porting an existing CPU solver one stage at a time keeps a working oracle at every
-step. The cost is that each stage needs its own seam, its own correctness check and
-its own decision about whether the device actually wins. The sections below are the
-failure modes that pattern hits, roughly in the order they bite.
+Porting an existing CPU code one stage at a time keeps a working oracle at every step.
+The cost is that each stage needs its own seam, its own correctness check and its own
+decision about whether the device actually wins. The sections below are the failure
+modes that pattern hits, roughly in the order they bite.
+
+The advice is written for stencil, mesh, particle and linear-solve codes alike: where
+a term is domain-specific, read "element" as a cell, node, particle, dof or matrix row
+and "adjacency" as whichever connectivity array the host iterates. The mechanism — an
+unverified entry, a reordered sum, a serial dependency, a stale cache, a misleading
+timing — is the same in each.
 
 Every item states a check to perform, not an observation from one application. When a
 claim depends on the target node, DTK version or a library call, verify it on the
@@ -23,10 +29,11 @@ before adding to it.
   not fail at launch; it faults inside the driver on first touch. That surfaces as a
   device or driver problem, which misdirects the debugging. Grep each entry for the
   upload and download it needs, and treat a missing pair as the defect it is.
-- **Check loop bounds separately from arithmetic.** One thread walking the whole face
-  or element array is `O(nParts²)`. It computes correct numbers slowly and presents as
-  a performance problem rather than the design error it is. A correct kernel with the
-  wrong complexity passes every small case, so review the loop structure directly.
+- **Check loop bounds separately from arithmetic.** One thread walking the whole
+  element, particle or interaction array is `O(nParts²)`. It computes correct numbers
+  slowly and presents as a performance problem rather than the design error it is. A
+  correct kernel with the wrong complexity passes every small case, so review the loop
+  structure directly.
 - **Confirm the profiler maps each stage.** A stage with no category mapping has its
   cost attributed to a neighbouring category, so the largest term in a step can read
   as negligible. Measure per task before deciding what is worth porting.
@@ -37,13 +44,14 @@ Bit-exact agreement with a CPU oracle needs the same floating-point summation or
 not only the same formula. A scattered or reordered sum differs in the last bits, and
 on near-zero cancellation that difference survives the whole solve.
 
-- Enumerate a cell's neighbours in the order the host visits them. A single ascending
-  pass over the face or edge array yields that order; sorting the resulting list, or
-  letting a hash-based container decide, breaks it.
+- Enumerate an element's neighbours, stencil entries or interaction partners in the
+  order the host visits them. A single ascending pass over the connectivity array
+  yields that order; sorting the resulting list, or letting a hash-based container
+  decide, breaks it.
 - Use atomics only for quantities that are not compared. Operator coefficients
   (implicit spectral radii, off-diagonal matrices, preconditioner diagonals) tolerate
-  reordering; residuals, face fluxes and reported fields do not. Decide per output,
-  not per kernel.
+  reordering; residuals, per-face fluxes, accumulated sums and reported fields do not.
+  Decide per output, not per kernel.
 - Compile the shared formula from one header used by both the host loop and the
   kernel, so the two cannot drift into separate transcriptions. Keep the host source
   as the reference and cite it by file and line in the kernel's comment.
@@ -53,12 +61,12 @@ on near-zero cancellation that difference survives the whole solve.
 
 ## Serial dependence
 
-Line-Gauss-Seidel sweeps, in-place updates, and any cell reading a neighbour already
-updated in the same pass cannot be parallelised over cells directly. Two options keep
-the semantics:
+Successive-over-relaxation and line-Gauss-Seidel sweeps, in-place updates, implicit
+time integration, and any element reading a neighbour already updated in the same pass
+cannot be parallelised over elements directly. Two options keep the semantics:
 
-- **Level schedule.** Compute each cell's distance from the sweep start over the same
-  adjacency, launch one kernel per level in order, and run each level's cells
+- **Level schedule.** Compute each element's distance from the sweep start over the
+  same adjacency, launch one kernel per level in order, and run each level's elements
   together. Every dependency points at a strictly lower level, so the sequential
   read-after-write chain is reproduced exactly rather than approximated. Cost: `L`
   launches per sweep.
@@ -66,10 +74,10 @@ the semantics:
   changes the iteration, so the CPU oracle no longer predicts the device answer and
   the numerical gate must be re-derived from measured data.
 
-Estimate before implementing. `L` grows with the mesh diameter — for a structured
-block it is roughly the sum of the three direction counts — and per-level occupancy is
-`nCells / L`. Meshes with few cells per level lose to launch overhead no matter how
-much arithmetic each cell does.
+Estimate before implementing. `L` grows with the diameter of the dependency graph — for
+a structured block it is roughly the sum of the three direction counts — and per-level
+occupancy is `nElements / L`. Problems with few elements per level lose to launch
+overhead no matter how much arithmetic each element does.
 
 Measure the sequential algorithm on the host first, then compare the device result
 against that measurement on the same allocation. A sweep that is slower on the device
@@ -80,12 +88,12 @@ it.
 
 ## Data movement
 
-- **Cache only what the topology fixes** — adjacency, level schedules, geometry —
-  keyed on the source array's identity and extent. Never cache per-step arrays by
-  pointer: solver fields typically keep a stable data pointer while their contents
-  change, so a pointer-keyed cache serves stale data silently and the residuals still
-  look plausible.
-- **Count what is actually re-sent.** Uploading connectivity, normals or mean-flow
+- **Cache only what the topology fixes** — adjacency, level schedules, geometry — keyed
+  on the source array's identity and extent. Never cache per-step arrays by pointer:
+  long-lived field, grid or state arrays often keep a stable data pointer while their
+  contents change, so a pointer-keyed cache serves stale data silently and the results
+  still look plausible.
+- **Count what is actually re-sent.** Uploading connectivity, geometry or auxiliary
   state the kernel never reads can cost more than the kernel, and it stays invisible
   in a stage table because it hides inside an already-accepted entry. List the
   kernel's real inputs, then delete transfers that are not among them.

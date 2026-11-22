@@ -69,7 +69,7 @@ matrix, same-basis benchmark and explicit numerical comparison.
 
 ## Stage-by-stage porting
 
-Porting a solver one stage at a time keeps a working oracle at every step, but each
+Porting a CPU code one stage at a time keeps a working oracle at every step, but each
 stage carries its own trap. Read
 [references/device-stage-porting.md](references/device-stage-porting.md) when moving
 an existing CPU chain to the device, and before concluding a stage is fast, correct,
@@ -80,11 +80,11 @@ or worth porting:
 - A kernel with the right arithmetic and the wrong loop bounds is `O(n²)`; it computes
   correct numbers slowly and reads as a performance problem.
 - Bit-exact agreement needs the host's summation order, which means enumerating
-  neighbours in the host's order — not merely the host's formula.
-- A Gauss-Seidel sweep needs a dependency-level schedule (exact, many launches) or a
+  neighbours or stencil entries in the host's order — not merely the host's formula.
+- A sequential sweep needs a dependency-level schedule (exact, many launches) or a
   colour ordering (fewer launches, changes the iteration and the tolerance basis).
-- Cache only partition-fixed data; per-step arrays keyed by pointer serve stale values
-  and produce plausible-looking residuals.
+- Cache only topology-fixed data; per-step arrays keyed by pointer serve stale values
+  and produce plausible-looking results.
 - Take a speedup from the two arms of one job, quote the comparator expression rather
   than its label, and check the timing harness for double counting.
 
