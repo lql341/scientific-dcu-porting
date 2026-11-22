@@ -67,6 +67,27 @@ matrix, same-basis benchmark and explicit numerical comparison.
 8. Compare both scheduler state and workload exit code. A skipped test, empty CTest discovery, warning-only output, or login-node package visibility is not validation success.
 9. Record versions, target architecture, visible device count, test summary, resource tuple, and untested boundaries. Never commit credentials, internal hostnames, job IDs, private paths, or raw scheduler logs. Persist each measured port as a case card under `assets/cases/` (copy `_template.json`) and lint it with `scripts/check_evidence.py`.
 
+## Stage-by-stage porting
+
+Porting a solver one stage at a time keeps a working oracle at every step, but each
+stage carries its own trap. Read
+[references/device-stage-porting.md](references/device-stage-porting.md) when moving
+an existing CPU chain to the device, and before concluding a stage is fast, correct,
+or worth porting:
+
+- A device entry with no caller is unverified, not done: it has never executed, so its
+  transfer contract and bounds handling are untested.
+- A kernel with the right arithmetic and the wrong loop bounds is `O(n²)`; it computes
+  correct numbers slowly and reads as a performance problem.
+- Bit-exact agreement needs the host's summation order, which means enumerating
+  neighbours in the host's order — not merely the host's formula.
+- A Gauss-Seidel sweep needs a dependency-level schedule (exact, many launches) or a
+  colour ordering (fewer launches, changes the iteration and the tolerance basis).
+- Cache only partition-fixed data; per-step arrays keyed by pointer serve stale values
+  and produce plausible-looking residuals.
+- Take a speedup from the two arms of one job, quote the comparator expression rather
+  than its label, and check the timing harness for double counting.
+
 ## DTK-specific cautions
 
 - Resolve CMake/CTest/compiler paths before `module purge`, or load an explicit approved CMake module; DTK module setup can shadow a modern CMake with an old system binary.
@@ -87,5 +108,8 @@ Read [references/porting-playbook.md](references/porting-playbook.md) for the re
 numerical, memory, build, test-registration, evidence, and scope checklist.
 Read [references/incremental-migration.md](references/incremental-migration.md)
 when the task is a version upgrade rather than a new port.
+Read [references/device-stage-porting.md](references/device-stage-porting.md)
+when porting an existing CPU chain stage by stage, or when a stage is slower or less
+exact than expected.
 
 Use the `scnet-hpc` skill for SSH, Slurm, profile, module, and compute-node operations.

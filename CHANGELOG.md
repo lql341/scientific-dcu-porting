@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 (2026-11-22)
+
+- Add `references/device-stage-porting.md` for stage-by-stage ports of an existing
+  CPU chain: auditing device entries that have no caller, preserving the host
+  summation order, dependency-level versus colour ordering for serial sweeps,
+  partition-only caching of device state, and the timing/tolerance basis rules.
+- Add a `Stage-by-stage porting` section to `SKILL.md` and cross-link it from the
+  playbook's memory section.
+
 ## 0.4.1 (2026-10-22)
 
 - Forbid self-certification loops in the numerical contract: acceptance
