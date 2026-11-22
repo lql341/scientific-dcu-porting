@@ -95,6 +95,17 @@ or worth porting:
 - Do not transfer upstream ROCm/CUDA claims about Triton, FP8/INT8, collectives, or kernel availability to DTK without a target-node probe.
 - Use profile-generated Slurm resources and shared-storage job temp directories; do not invent GRES or memory tuples.
 
+## Which source settles which question
+
+Read [references/hygon-rocm-index.md](references/hygon-rocm-index.md) before opening a
+manual. In short: Hygon sources (SourceFind, the DTK resource page, DAS) settle the
+installed toolchain, target architecture, supported combinations and tool commands;
+ROCm upstream documentation settles API shape, programming model and general method.
+A ROCm capability statement never establishes that the installed DTK provides it.
+
+Record the `gfx` target and compiler version measured on the compute node; derive the
+build architecture from that measurement, not from a product or marketing name.
+
 ## Repository tooling
 
 - `scripts/probe_compute_node.sbatch` — submission template for target-node toolchain/device probing; fill every placeholder from the scnet-hpc cluster profile and derive `CMAKE_HIP_ARCHITECTURES` from the measured `gfx` value.
@@ -111,5 +122,7 @@ when the task is a version upgrade rather than a new port.
 Read [references/device-stage-porting.md](references/device-stage-porting.md)
 when porting an existing CPU chain stage by stage, or when a stage is slower or less
 exact than expected.
+Read [references/hygon-rocm-index.md](references/hygon-rocm-index.md) to decide whether
+a Hygon source or the ROCm upstream documentation answers a given question.
 
 Use the `scnet-hpc` skill for SSH, Slurm, profile, module, and compute-node operations.
