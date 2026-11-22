@@ -42,8 +42,8 @@ instead of inventing a new benchmark:
 - Separate FullTrace/diagnostic mode from NoTrace/production mode.
 - Count kernel launches, synchronizations, allocations, H2D, and D2H transfers.
 - Cache only what the topology fixes (adjacency, schedules, geometry), keyed on source
-  identity and extent. Never cache per-step arrays by pointer: solver fields keep a
-  stable data pointer while their contents change.
+  identity and extent. Never cache per-step arrays by pointer: long-lived state arrays
+  often keep a stable data pointer while their contents change.
 - Preserve the host's summation order when the gate is bit-exact; use atomics only for
   quantities that are not compared. See
   [device-stage-porting.md](device-stage-porting.md#preserve-the-accumulation-order).
