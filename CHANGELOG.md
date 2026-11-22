@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0 (2026-11-22)
+
+- Add `references/hygon-rocm-index.md`: which source settles which question, with
+  Hygon entry points (SourceFind, DTK, DAS, document center), reusable ROCm upstream
+  documentation, the boundary between them, the material that must not be carried
+  over, and a minimum target-compute-node probe.
+- Rewrite `references/device-stage-porting.md` as checkable guidance rather than a
+  record of one port: each item now states the check to perform, and the application-
+  and node-specific observations are removed. The level-schedule section states the
+  cost model in general terms instead of quoting one mesh.
+- Link the index from `SKILL.md` and add a "Which source settles which question"
+  section so the Hygon-first ordering appears in the entry point.
+
 ## 0.5.0 (2026-11-22)
 
 - Add `references/device-stage-porting.md` for stage-by-stage ports of an existing
