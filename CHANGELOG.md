@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.1 (2026-11-22)
+
+- Fix a version that had drifted two releases: `.claude-plugin/marketplace.json`
+  still advertised 0.4.1 after 0.5.0 and 0.6.0 shipped, so the marketplace would
+  have installed an older release than the plugin declared.
+- Extend `scripts/validate.py` to catch that class of drift: it now checks the
+  marketplace entry and the README `Version:` line against `VERSION`, in addition to
+  `plugin.json` and the CHANGELOG. Both new checks are verified against a deliberately
+  mismatched value.
+
 ## 0.6.0 (2026-11-22)
 
 - Add `references/hygon-rocm-index.md`: which source settles which question, with
