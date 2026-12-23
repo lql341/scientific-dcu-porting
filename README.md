@@ -2,7 +2,7 @@
 
 Version: 0.6.1
 
-A reusable, agent-neutral skill and engineering playbook for porting CFD, PDE, and other scientific-computing codes to Hygon DCU/DTK/HIP. It works with any agent that supports the standard skill convention (Codex, Claude Code, and others).
+A reusable, agent-neutral skill and engineering playbook for porting CFD, PDE, and other scientific-computing codes to Hygon DCU/DTK/HIP. It works with any agent that supports the standard skill convention (Codex and others).
 
 This is a porting/migration capability, not an application entry point. Application
 skills are authored with `scnet-app`, use `scnet-hpc` as the foundation, and remain
@@ -19,14 +19,14 @@ the single skill users load for normal workload execution.
 - `scripts/check_evidence.py` — lints porting case cards in `assets/cases/` against the evidence contract.
 - `scripts/validate.py` — offline repository self-checks.
 - `scripts/probe_compute_node.sbatch` — target-compute-node probe template (toolchain, gfx architecture, minimal HIP kernel).
-- `scripts/install.sh` — idempotent installer for Codex and Claude Code skill directories (`--codex`, `--claude`, `--project`, `--link`).
+- `scripts/install.sh` — idempotent installer for Codex skill directories (`--codex`, `--project`, `--link`).
 - `assets/cases/` — measured porting case cards; see its README and `_template.json`.
-- `agents/openai.yaml` — Codex UI metadata; `.claude-plugin/` — Claude Code plugin manifests.
+- `agents/openai.yaml` — Codex UI metadata.
 - `tests/` — unit tests; `.github/workflows/validate.yml` — cross-platform CI.
 
 ## Use
 
-Install with `scripts/install.sh` (Codex or Claude Code), add the repository as a Claude Code marketplace plugin via `.claude-plugin/`, or copy the repository into any agent's skill directory. Invoke it explicitly with `$scientific-dcu-porting` or the agent's equivalent. Use the `scnet-hpc` skill alongside it for cluster profiles, Slurm, SSH, modules, and compute-node operations.
+Install with `scripts/install.sh` (Codex) or copy the repository into any agent's skill directory. Invoke it explicitly with `$scientific-dcu-porting` or the agent's equivalent. Use the `scnet-hpc` skill alongside it for cluster profiles, Slurm, SSH, modules, and compute-node operations.
 
 Validate a clone offline with:
 

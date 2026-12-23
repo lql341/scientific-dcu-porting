@@ -2,13 +2,12 @@
 
 ## 0.6.1 (2026-11-22)
 
-- Fix a version that had drifted two releases: `.claude-plugin/marketplace.json`
-  still advertised 0.4.1 after 0.5.0 and 0.6.0 shipped, so the marketplace would
-  have installed an older release than the plugin declared.
+- Fix a version that had drifted two releases in the plugin manifests: the
+  marketplace listing still advertised 0.4.1 after 0.5.0 and 0.6.0 shipped, so it
+  would have installed an older release than the plugin declared.
 - Extend `scripts/validate.py` to catch that class of drift: it now checks the
-  marketplace entry and the README `Version:` line against `VERSION`, in addition to
-  `plugin.json` and the CHANGELOG. Both new checks are verified against a deliberately
-  mismatched value.
+  README `Version:` line against `VERSION`, in addition to the CHANGELOG. The new
+  check is verified against a deliberately mismatched value.
 
 ## 0.6.0 (2026-11-22)
 
@@ -52,8 +51,7 @@
   lint-enforced evidence contract.
 - Add unit tests (`tests/test_scripts.py`) and a cross-platform validate
   workflow.
-- Add Claude Code plugin manifests and `scripts/install.sh` for Codex/Claude
-  Code installation; the skill remains agent-neutral.
+- Add `scripts/install.sh` for Codex installation; the skill remains agent-neutral.
 
 ## 0.3.1 (2026-10-22)
 

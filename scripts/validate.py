@@ -4,16 +4,13 @@
 Offline checks only; nothing here contacts a cluster:
 1. SKILL.md frontmatter carries the expected name and a description.
 2. Local Markdown links resolve to existing files.
-3. VERSION matches .claude-plugin/plugin.json and has a CHANGELOG entry.
-4. Every manifest that repeats the version (plugin.json, marketplace.json) agrees
-   with VERSION, and README.md's `Version:` line does too.
-5. No private paths or private keys in committed text files.
+3. VERSION has a CHANGELOG entry and README.md's `Version:` line agrees with it.
+4. No private paths or private keys in committed text files.
 
 Exit code is nonzero on any error.
 """
 
 import argparse
-import json
 import pathlib
 import re
 import sys
@@ -23,7 +20,7 @@ PRIVATE_PATH = re.compile(r"/public/home/|/home/[A-Za-z0-9_.-]+/")
 PRIVATE_KEY = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")
 MD_LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 TEXT_SUFFIXES = {".md", ".py", ".sh", ".sbatch", ".json", ".yaml", ".yml", ".txt", ".conf"}
-SKIP_DIRS = {".git", "__pycache__", ".claude"}
+SKIP_DIRS = {".git", "__pycache__"}
 # Scanner sources contain the private-path pattern literally; never scan them.
 SCANNER_FILES = {"validate.py", "check_evidence.py"}
 
@@ -69,34 +66,6 @@ def check_versions(root):
     if not version:
         errors.append("VERSION is empty")
         return
-
-    plugin = root / ".claude-plugin" / "plugin.json"
-    if plugin.is_file():
-        try:
-            data = json.loads(plugin.read_text(encoding="utf-8"))
-            if data.get("version") != version:
-                errors.append("plugin.json version %r != VERSION %r"
-                              % (data.get("version"), version))
-        except json.JSONDecodeError as exc:
-            errors.append(".claude-plugin/plugin.json does not parse: %s" % exc)
-
-    # marketplace.json repeats the plugin version inside a list; a bump that
-    # misses it leaves the marketplace advertising an older release than the
-    # plugin actually is, which no other check catches.
-    marketplace = root / ".claude-plugin" / "marketplace.json"
-    if marketplace.is_file():
-        try:
-            data = json.loads(marketplace.read_text(encoding="utf-8"))
-            entries = [e for e in data.get("plugins", [])
-                       if e.get("name") == SKILL_NAME]
-            if not entries:
-                errors.append("marketplace.json has no entry named %r" % SKILL_NAME)
-            for entry in entries:
-                if entry.get("version") != version:
-                    errors.append("marketplace.json version %r != VERSION %r"
-                                  % (entry.get("version"), version))
-        except json.JSONDecodeError as exc:
-            errors.append(".claude-plugin/marketplace.json does not parse: %s" % exc)
 
     # README states the version for human readers; it drifts silently otherwise.
     readme = root / "README.md"
